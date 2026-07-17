@@ -71,14 +71,28 @@ things to go.
 
 ## Who consumes this
 
-- **[Echo-Factions-Server](https://github.com/Echo-Factions/Echo-Factions-Server)** —
-  Discord deploy-webhook avatars pull `icon@2x.png` straight from the CDN. Its
-  `server/docker/config/server-icon.png` is a **local file on purpose** (Minecraft's
-  ping embeds the icon base64 rather than fetching a URL, and putting a CDN on the
-  live game's startup path for a cosmetic asset is a bad trade). See that repo's
-  `docs/ASSETS.md`.
-- **[Echo-Website](https://github.com/Echo-Factions/Echo-Website)** —
-  `public/favicon.png`, kept local so it survives a CDN outage.
+| Repo | Uses from the CDN | Keeps local |
+|---|---|---|
+| **[Echo-Factions-Server](https://github.com/Echo-Factions/Echo-Factions-Server)** | `icon@2x.png` as the Discord deploy-webhook avatar | `server/docker/config/server-icon.png` — Minecraft's ping embeds the icon base64 rather than fetching a URL, and a CDN on the live game's startup path for a cosmetic asset is a bad trade |
+| **[Echo-Website](https://github.com/Echo-Factions/Echo-Website)** | `logo@2x.png` as `og:image`/`twitter:image`, `icon.png` as `apple-touch-icon` | `public/favicon.png` — same-origin, no extra handshake on first paint, survives a CDN outage |
+
+`og:image` is the one that genuinely *needs* the CDN: it must be an absolute URL,
+because the fetcher is Discord's or Twitter's crawler rather than a browser that
+knows the site's origin. `logo@2x` is the card because it already looks like one
+and its ~1.78:1 fills a large-summary embed; `banner@2x` at 7.8:1 letterboxes to a
+strip and `icon@2x` renders as a thumbnail.
+
+Full reasoning, and what deliberately stays a file, lives in
+Echo-Factions-Server's `docs/ASSETS.md`.
+
+> Both 64×64 copies downstream predate `icon-64.png` and were cut from **older
+> artwork** — a light tile with a purple glitched E, versus the current dark tile
+> with particles. They are byte-identical to each other (sha1 `77b86cd8…`) and to
+> nothing here. Syncing them is a visible, player-facing change, so it's a
+> deliberate decision. Note the website renders its favicon as the page **logo**
+> at 88px under `image-rendering: pixelated` — which flatters the old pixel-art
+> icon and would not flatter the current smooth one, so that swap needs a CSS
+> change too.
 
 > Both of those 64×64 copies predate `icon-64.png` and were cut from **older
 > artwork** — a light tile with a purple glitched E, versus the current dark tile
